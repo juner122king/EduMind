@@ -1,0 +1,29 @@
+# Secrets & local env
+.env
+.env.local
+*.pem
+
+# Dify bootstrap clone / runtime
+dify/
+.dify-version
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Python / node (if later tooling)
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+build/
+
+# Logs & temp
+*.log
+tmp/
+.cache/
