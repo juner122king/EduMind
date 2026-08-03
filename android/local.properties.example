@@ -1,0 +1,6 @@
+## Copy to local.properties (gitignored).
+sdk.dir=C\:\\Users\\YOUR_USER\\AppData\\Local\\Android\\Sdk
+
+## Optional overrides (also set via app/build.gradle.kts defaults)
+# edumind.api.base=http://10.0.2.2:8088/
+# edumind.api.key=dev-key

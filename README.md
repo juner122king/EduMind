@@ -96,17 +96,27 @@ python scripts/build-chinese-poetry.py
 
 对外推荐入口：`http://47.113.189.27/api/v1/*`（客户端不持有 Dify App Key）。
 
+### 6. Android 客户端
+
+Kotlin + Jetpack Compose 应用：学段（小/中/高）→ 学科 → 知识点学习、AI 讲解、练习与进度。
+
+- 工程：[`android/`](android/)
+- 说明：[docs/android.md](docs/android.md)
+- 知识索引（目录 API 依赖）：`python scripts/build-knowledge-index.py`
+- 构建：`cd android && ./gradlew :app:assembleDebug`
+
 ## 仓库结构
 
 ```
 EduMind/
-├── knowledge/                    # 数学 / 语文知识库 Markdown
+├── android/                      # Kotlin Compose 客户端
+├── knowledge/                    # 数学 / 语文知识库 Markdown + _index/
 ├── prompts/                      # 系统提示词
 ├── tests/                        # 测试问题集
-├── gateway/                      # 统一 BFF（FastAPI）
+├── gateway/                      # 统一 BFF（FastAPI：chat + catalog/topics）
 ├── deploy/                       # nginx / compose / 环境模板
-├── scripts/                      # bootstrap / 部署 / checklist
-├── docs/                         # 部署、API、调优
+├── scripts/                      # bootstrap / 部署 / 知识索引
+├── docs/                         # 部署、API、Android、调优
 ├── .env.example
 └── README.md
 ```
@@ -139,6 +149,17 @@ EduMind/
 | 检索 | 混合检索（向量 + 全文） |
 | Rerank | 开启（对考点类问题提升明显） |
 | 数据质量 | **数据 > 模型 > 界面**；先保证 Markdown 结构清晰 |
+
+## Android 能力摘要
+
+| Tab | 功能 |
+|-----|------|
+| 学 | 小学/初中/高中 → 学科 → 知识点详情（Markdown） |
+| 问 | RAG 流式问答，传 `inputs.stage` |
+| 练 | 例题对照答案 + 本地错题本 |
+| 我 | 收藏、已学进度、设备匿名 ID |
+
+首期可学：**数学、语文**；英语/理化等学科入口为「即将开放」骨架。Gateway 扩展见 [docs/api.md](docs/api.md) 的 `/catalog`、`/topics`、`/practices`。
 
 ## 进阶方向
 

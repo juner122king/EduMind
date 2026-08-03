@@ -26,6 +26,10 @@ services:
       DIFY_APP_KEY_CHINESE: ${DIFY_APP_KEY_CHINESE:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
       REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-180}
+      KNOWLEDGE_ROOT: ${KNOWLEDGE_ROOT:-/knowledge}
+    volumes:
+      # Markdown knowledge base + _index/topics.json (read-only)
+      - ../knowledge:/knowledge:ro
     ports:
       - "127.0.0.1:8088:8088"
     networks:

@@ -31,3 +31,16 @@ tmp/
 
 # chinese-poetry JSON download cache (generated MD is committed)
 .cache/chinese-poetry/
+
+# Android
+android/local.properties
+android/.gradle/
+android/**/build/
+android/**/.cxx/
+android/captures/
+android/*.iml
+android/app/release/
+*.apk
+*.aab
+*.jks
+*.keystore

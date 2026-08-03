@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import chat, health, subjects
+from app.routers import catalog, chat, health, subjects, topics
 
 settings = get_settings()
 
@@ -12,9 +12,9 @@ app = FastAPI(
     title=settings.app_name,
     description=(
         "EduMind unified BFF for multi-client access. "
-        "Routes subject-aware chat to Dify Service API."
+        "Routes subject-aware chat to Dify Service API; serves knowledge catalog for mobile."
     ),
-    version="0.1.0",
+    version="0.2.0",
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
@@ -32,6 +32,8 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(subjects.router, prefix="/api/v1")
+app.include_router(catalog.router, prefix="/api/v1")
+app.include_router(topics.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1")
 
 
@@ -42,4 +44,6 @@ async def root() -> dict[str, str]:
         "docs": "/docs",
         "health": "/api/v1/health",
         "api_base": "/api/v1",
+        "catalog": "/api/v1/catalog",
+        "topics": "/api/v1/topics",
     }
