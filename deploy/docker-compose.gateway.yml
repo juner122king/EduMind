@@ -1,0 +1,52 @@
+# EduMind BFF — join Dify compose network so DIFY_API_BASE=http://api:5001/v1 works.
+#
+# Prerequisites:
+#   1. Dify stack running under project name "docker" (default when cwd is dify/docker)
+#      or set DIFY_NETWORK to the actual network name (docker network ls | grep api)
+#   2. deploy/.env.gateway filled with app keys
+#
+# Usage:
+#   cd /opt/edumind
+#   docker compose -f deploy/docker-compose.gateway.yml --env-file deploy/.env.gateway up -d --build
+
+services:
+  gateway:
+    build:
+      context: ../gateway
+      dockerfile: Dockerfile
+    image: edumind-gateway:local
+    container_name: edumind-gateway
+    restart: unless-stopped
+    env_file:
+      - .env.gateway
+    environment:
+      DIFY_API_BASE: ${DIFY_API_BASE:-http://api:5001/v1}
+      EDUMIND_CLIENT_API_KEYS: ${EDUMIND_CLIENT_API_KEYS:-}
+      DIFY_APP_KEY_MATH: ${DIFY_APP_KEY_MATH:-}
+      DIFY_APP_KEY_CHINESE: ${DIFY_APP_KEY_CHINESE:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-180}
+    ports:
+      - "127.0.0.1:8088:8088"
+    networks:
+      - dify
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/api/v1/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  dify:
+    external: true
+    # Default compose project dir name for dify/docker is "docker"
+    name: ${DIFY_NETWORK:-docker_default}
