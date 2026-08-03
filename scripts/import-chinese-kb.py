@@ -112,15 +112,23 @@ def find_dataset_by_name(client: DifyClient, name: str) -> dict[str, Any] | None
     return None
 
 
-def create_dataset(client: DifyClient, name: str, description: str) -> dict[str, Any]:
+def create_dataset(
+    client: DifyClient,
+    name: str,
+    description: str,
+    *,
+    indexing_technique: str = "high_quality",
+) -> dict[str, Any]:
+    # high_quality needs a default text-embedding model; economy works without it.
+    search_method = "hybrid_search" if indexing_technique == "high_quality" else "keyword_search"
     payload: dict[str, Any] = {
         "name": name,
         "description": description,
-        "indexing_technique": "high_quality",
+        "indexing_technique": indexing_technique,
         "permission": "only_me",
         "provider": "vendor",
         "retrieval_model": {
-            "search_method": "hybrid_search",
+            "search_method": search_method,
             "reranking_enable": False,
             "top_k": 5,
             "score_threshold_enabled": False,
@@ -134,13 +142,15 @@ def create_document_by_text(
     dataset_id: str,
     name: str,
     text: str,
+    *,
+    indexing_technique: str = "high_quality",
 ) -> dict[str, Any]:
     # This Dify version requires indexing_technique on every document create
     # (not only the first doc).
     payload: dict[str, Any] = {
         "name": name,
         "text": text,
-        "indexing_technique": "high_quality",
+        "indexing_technique": indexing_technique,
         "doc_form": "text_model",
         "doc_language": "Chinese",
         "process_rule": {"mode": "automatic"},
@@ -168,12 +178,19 @@ def upload_with_retry(
     name: str,
     text: str,
     *,
+    indexing_technique: str = "high_quality",
     retries: int = 3,
 ) -> dict[str, Any]:
     last_err: Exception | None = None
     for attempt in range(1, retries + 1):
         try:
-            return create_document_by_text(client, dataset_id, name, text)
+            return create_document_by_text(
+                client,
+                dataset_id,
+                name,
+                text,
+                indexing_technique=indexing_technique,
+            )
         except RuntimeError as exc:
             last_err = exc
             msg = str(exc)
@@ -203,6 +220,12 @@ def main() -> int:
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
     parser.add_argument("--reuse", action="store_true", help="Reuse existing dataset with same name")
+    parser.add_argument(
+        "--indexing",
+        default=os.environ.get("DIFY_INDEXING_TECHNIQUE", "high_quality"),
+        choices=("high_quality", "economy"),
+        help="high_quality needs embedding model; economy works without",
+    )
     parser.add_argument("--limit", type=int, default=0, help="Only import first N files (0=all)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--sleep", type=float, default=0.15, help="Delay between uploads (seconds)")
@@ -257,16 +280,39 @@ def main() -> int:
             print(f"Reusing existing dataset: {dataset_id}")
         else:
             print("Creating dataset...")
-            created = create_dataset(client, args.name, args.description)
+            try:
+                created = create_dataset(
+                    client,
+                    args.name,
+                    args.description,
+                    indexing_technique=args.indexing,
+                )
+            except RuntimeError as exc:
+                if "text-embedding" in str(exc) and args.indexing == "high_quality":
+                    eprint(
+                        "No default embedding model; falling back to indexing=economy. "
+                        "Configure embedding in Dify console for hybrid/vector search."
+                    )
+                    args.indexing = "economy"
+                    created = create_dataset(
+                        client,
+                        args.name,
+                        args.description,
+                        indexing_technique="economy",
+                    )
+                else:
+                    raise
             dataset_id = created.get("id")
             if not dataset_id:
                 eprint(f"Unexpected create response: {created}")
                 return 1
-            print(f"Created dataset: {dataset_id}")
+            print(f"Created dataset: {dataset_id} (indexing={args.indexing})")
         state["dataset_id"] = dataset_id
         state["dataset_name"] = args.name
+        state["indexing_technique"] = args.indexing
         save_state(args.state, state)
 
+    indexing = state.get("indexing_technique") or args.indexing
     docs_done: dict[str, Any] = state.setdefault("documents", {})
     failed: dict[str, str] = state.setdefault("failed", {})
 
@@ -290,14 +336,19 @@ def main() -> int:
                 dataset_id,
                 name,
                 text,
+                indexing_technique=indexing,
             )
             document = resp.get("document") if isinstance(resp, dict) else None
             doc_id = (document or {}).get("id") if isinstance(document, dict) else resp.get("id")
             batch = resp.get("batch") if isinstance(resp, dict) else None
+            try:
+                rel_path = str(path.resolve().relative_to(REPO_ROOT)).replace("\\", "/")
+            except ValueError:
+                rel_path = name
             docs_done[name] = {
                 "document_id": doc_id,
                 "batch": batch,
-                "path": str(path.relative_to(REPO_ROOT)).replace("\\", "/"),
+                "path": rel_path,
             }
             failed.pop(name, None)
             success += 1
