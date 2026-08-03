@@ -1,26 +1,25 @@
 # EduMind · 教培学科知识点问答 Demo
 
-面向教培场景的 **数学知识点精准问答** 可演示工程：覆盖 **小学 / 初中 / 高中** 三学段，基于 **Dify 自托管 + RAG 知识库**，1–3 天可搭出能打动人的 Demo。
+面向教培场景的 **学科知识点精准问答** 可演示工程：默认含 **数学（小/中/高）** 与 **语文古诗（唐诗/宋词/三字经）**，基于 **Dify 自托管 + RAG 知识库**，1–3 天可搭出能打动人的 Demo。
 
 **三句话价值主张**
 
-1. **有据可查**：答案锚定讲义与考点文档，底部可展示引用来源，而不是大模型瞎编。  
-2. **学段清晰**：小、中、高分库组织，同一产品线可覆盖全龄数学辅导。  
+1. **有据可查**：答案锚定讲义、考点与诗文原文，底部可展示引用来源，而不是大模型瞎编。  
+2. **分库清晰**：数学按学段、语文按诗文/蒙学分目录；同一产品线可扩多学科。  
 3. **可运营**：文档更新 → 重建索引 → 立刻影响回答；附带测试集与演示话术。
-
 ## 架构一览
 
 ```
 EduMind 仓库
-  knowledge/math/{primary,junior,senior}  →  导入 Dify 知识库
-  prompts/                                →  系统提示词
-  tests/                                  →  测试问题集
+  knowledge/math/{primary,junior,senior}   →  Dify「EduMind-数学」
+  knowledge/chinese/{poetry,mengxue}       →  Dify「EduMind-语文古诗」
+  prompts/                                 →  系统提示词（分学科）
+  tests/                                   →  测试问题集
         ↓
   Dify (Docker)  知识库检索 + 聊天助手 + 引用
         ↓
   LLM / Embedding（DeepSeek、通义、Qwen、OpenAI 兼容等）
 ```
-
 ## 快速开始
 
 ### 前置条件
@@ -58,18 +57,26 @@ chmod +x scripts/bootstrap-dify.sh
 按 **[scripts/setup-checklist.md](scripts/setup-checklist.md)** 逐步操作：
 
 1. 在 Dify 配置 Chat / Embedding /（可选）Rerank  
-2. 新建知识库 **「EduMind-数学（小中高）」**  
-3. 上传 `knowledge/math/` 下全部 Markdown（含 primary / junior / senior）  
+2. 新建知识库 **「EduMind-数学（小中高）」**，上传 `knowledge/math/`  
+3. （可选）新建 **「EduMind-语文古诗」**，上传 `knowledge/chinese/`（唐诗/宋词/三字经）  
 4. 开启 **混合检索 + Rerank**  
-5. 创建聊天助手，粘贴 [prompts/system-tutor.md](prompts/system-tutor.md)  
+5. 创建聊天助手：数学用 [prompts/system-tutor.md](prompts/system-tutor.md)；语文用 [prompts/system-chinese-poetry.md](prompts/system-chinese-poetry.md)  
 6. 发布 WebApp，开始演示  
+
+语文库若需重新从上游生成：
+
+```bash
+python scripts/build-chinese-poetry.py
+```
+
+数据源：[chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT）。说明见 [knowledge/chinese/README.md](knowledge/chinese/README.md)。
 
 ### 3. 用测试集验收
 
-使用 [tests/question-bank.md](tests/question-bank.md)（≥15 题，覆盖小/中/高与边界拒答）。
+- 数学：[tests/question-bank.md](tests/question-bank.md)（≥15 题，小/中/高与边界拒答）  
+- 语文：[tests/question-bank-chinese.md](tests/question-bank-chinese.md)（唐诗/宋词/三字经与边界）
 
 调优建议见 [docs/knowledge-tuning.md](docs/knowledge-tuning.md)。
-
 ### 4. 演示
 
 照着 **[scripts/demo-script.md](scripts/demo-script.md)** 讲：坏（纯模型）→ 好（RAG）→ 边界 → 多轮 → 后台。
@@ -80,21 +87,20 @@ chmod +x scripts/bootstrap-dify.sh
 EduMind/
 ├── knowledge/
 │   ├── README.md                 # 元数据与清洗规范
-│   ├── math/
-│   │   ├── 00-index.md           # 小/中/高总目录
-│   │   ├── primary/              # 小学
-│   │   ├── junior/               # 初中
-│   │   └── senior/               # 高中
-│   └── _templates/               # 真实文档模板
-├── prompts/                      # 系统提示词
+│   ├── math/                     # 数学 · 小/中/高
+│   ├── chinese/                  # 语文 · 唐诗/宋词/三字经
+│   └── _templates/               # 文档模板
+├── prompts/                      # 系统提示词（数学 / 语文）
 ├── tests/                        # 测试问题集
-├── scripts/                      # bootstrap / checklist / 演示脚本
+├── scripts/                      # bootstrap / 古诗构建 / checklist
 ├── docs/                         # 部署、调优、真实文档导入
 ├── .env.example
 └── README.md
 ```
 
-## 知识范围（Demo 合成数据）
+## 知识范围
+
+### 数学（Demo 合成数据）
 
 | 学段 | 目录 | 示例主题 |
 |------|------|----------|
@@ -102,8 +108,16 @@ EduMind/
 | 初中 | `knowledge/math/junior/` | 一元二次方程、函数、相似三角形、中考考点 |
 | 高中 | `knowledge/math/senior/` | 函数性质、三角、数列、直线与圆、高考易错 |
 
-合成样例用于快速演示；替换真实讲义见 [docs/import-real-docs.md](docs/import-real-docs.md)。
+### 语文古诗 / 蒙学（chinese-poetry 转换）
 
+| 子集 | 目录 | 说明 |
+|------|------|------|
+| 唐诗三百首 | `knowledge/chinese/poetry/tang300/` | 一首一文件 |
+| 宋词三百首 | `knowledge/chinese/poetry/song300/` | 一首一文件 |
+| 三字经（新版） | `knowledge/chinese/mengxue/sanzijing/` | 一句组一文件 |
+
+数学合成样例可替换为真实讲义：[docs/import-real-docs.md](docs/import-real-docs.md)。  
+古诗数据许可见上游 MIT 与 [knowledge/chinese/README.md](knowledge/chinese/README.md)。
 ## 推荐配置（效果优先）
 
 | 项 | 建议 |
@@ -122,4 +136,6 @@ EduMind/
 
 ## 许可证
 
-Demo 工程文档与合成样例内容可按项目需要自行约定；Dify 本体遵循其上游开源许可证。
+- Demo 工程文档与数学合成样例可按项目需要自行约定  
+- 语文古诗 / 三字经原文数据来自 [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT）  
+- Dify 本体遵循其上游开源许可证  

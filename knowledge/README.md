@@ -9,13 +9,18 @@ knowledge/
 │   ├── primary/             # 小学
 │   ├── junior/              # 初中
 │   └── senior/              # 高中
+├── chinese/                 # 语文古诗 / 蒙学（见 chinese/README.md）
+│   ├── 00-index.md
+│   ├── poetry/tang300/      # 唐诗三百首
+│   ├── poetry/song300/      # 宋词三百首
+│   └── mengxue/sanzijing/   # 三字经
 └── _templates/              # 真实文档模板
 ```
 
-- **学段代码**：`primary` = 小学，`junior` = 初中，`senior` = 高中  
+- **学段代码（数学）**：`primary` = 小学，`junior` = 初中，`senior` = 高中  
+- **语文古诗**：由 `scripts/build-chinese-poetry.py` 从 [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry) 生成；与数学 **分库** 导入 Dify  
 - 文件名用中文主题即可，保持简短、可检索  
-- 上传 Dify 时建议上传整个 `math/` 树（含子目录）
-
+- 上传数学库时建议上传整个 `math/` 树；语文库上传整个 `chinese/` 树
 ## 元数据（文件头 YAML）
 
 每个知识点 Markdown 建议包含：

@@ -27,3 +27,6 @@ build/
 *.log
 tmp/
 .cache/
+
+# chinese-poetry JSON download cache (generated MD is committed)
+.cache/chinese-poetry/

@@ -71,7 +71,18 @@ pandoc 讲义.docx -o 讲义.md
 | 库名 | 内容 | 用户 |
 |------|------|------|
 | EduMind-数学（小中高） | 课程知识 | 学员、教师 |
+| EduMind-语文古诗 | 唐诗/宋词/三字经原文 | 学员、教师 |
 | EduMind-学员服务 | 报名退费课时 | 销售、教务、家长 |
 | EduMind-内部手册 | 话术教研规范 | 内部员工 |
 
 应用层按角色挂载不同库，避免学员侧检索到内部话术。
+
+## 8. 语文古诗库扩展
+
+默认 Demo 已含唐诗三百首、宋词三百首、三字经（新版），由 `scripts/build-chinese-poetry.py` 从 [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry) 生成。
+
+- 刷新：`python scripts/build-chinese-poetry.py`  
+- 简体：`python scripts/build-chinese-poetry.py --simplified`（需 OpenCC）  
+- 扩展弟子规、千字文、诗经等：在脚本中增加对应 JSON 源后按同样模式导出 Markdown  
+- **勿**默认导入全唐诗/全宋诗全量（体量大，不适合 Demo 索引）  
+- 与数学库保持分库；见 `knowledge/chinese/README.md`

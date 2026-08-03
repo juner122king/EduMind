@@ -1,7 +1,7 @@
-# Dify 操作 Checklist（EduMind 数学 · 小中高）
+# Dify 操作 Checklist（EduMind）
 
-按顺序勾选。预计首次配置 30–60 分钟（不含 Docker 拉镜像时间）。
-
+按顺序勾选。预计首次配置 30–60 分钟（不含 Docker 拉镜像时间）。  
+含 **数学** 与可选 **语文古诗** 两条线。
 ## 0. 环境
 
 - [ ] Docker Desktop 已启动，资源 ≥ 8GB RAM  
@@ -71,3 +71,50 @@
 - [ ] 多轮（E1）不丢上下文  
 
 全部勾选后，即可按 `scripts/demo-script.md` 对外演示。
+
+---
+
+## 6. （可选）语文古诗知识库
+
+数据：`knowledge/chinese/`（唐诗三百首 + 宋词三百首 + 三字经）。  
+若目录为空或需刷新：`python scripts/build-chinese-poetry.py`
+
+### 创建知识库
+
+- [ ] 知识库 → 创建知识库  
+- [ ] 名称：`EduMind-语文古诗`  
+- [ ] 描述：唐诗三百首、宋词三百首、蒙学三字经（chinese-poetry，MIT）  
+- [ ] **不要**与数学库合并为同一库（避免混检）
+
+### 导入文档
+
+- [ ] 上传 `knowledge/chinese/` 下全部 `.md`（含 `poetry/tang300`、`poetry/song300`、`mengxue/sanzijing`、`00-index.md`）  
+- [ ] 分段：按标题或自动分段  
+- [ ] 等待索引完成  
+
+### 检索设置
+
+- [ ] 混合检索 + TopK 3–5 + **Rerank**  
+- [ ] 召回测试：  
+  - `静夜思` 或 `靜夜思` → 李白  
+  - `白日依山尽` / `白日依山盡` → 登鹳雀楼  
+  - `人之初` → 三字经第 1 段  
+  - `驿外断桥边` → 陆游 卜算子  
+
+### 创建应用
+
+- [ ] 聊天助手名称：`语文古诗文助手`  
+- [ ] 仅关联 `EduMind-语文古诗`  
+- [ ] 提示词：粘贴 `prompts/system-chinese-poetry.md` 可复制正文  
+- [ ] 开场白与推荐问题：同文件  
+- [ ] 开启 Citation；温度 0.1–0.4  
+
+### 验收
+
+- [ ] A1 静夜思作者与全文（`tests/question-bank-chinese.md`）  
+- [ ] C1 三字经「人之初」接句  
+- [ ] B1 陆游卜算子原文  
+- [ ] D2 数学题拒答 / 说明非本库  
+- [ ] 多轮 E1 或 E2 连贯  
+
+说明与致谢：`knowledge/chinese/README.md`。
