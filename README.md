@@ -81,19 +81,32 @@ python scripts/build-chinese-poetry.py
 
 照着 **[scripts/demo-script.md](scripts/demo-script.md)** 讲：坏（纯模型）→ 好（RAG）→ 边界 → 多轮 → 后台。
 
+### 5. 远程部署（pas-hy）与多端 API
+
+将整栈部署到 `pas-hy`（`47.113.189.27`），并暴露统一 BFF：
+
+- 部署步骤：[docs/deploy-pas-hy.md](docs/deploy-pas-hy.md)
+- 多端 API：[docs/api.md](docs/api.md)（`/api/v1/chat` 等）
+- 网关代码：`gateway/`
+
+```powershell
+.\scripts\deploy-pas-hy.ps1 -Bootstrap   # 首次
+.\scripts\deploy-pas-hy.ps1              # 同步代码
+```
+
+对外推荐入口：`http://47.113.189.27/api/v1/*`（客户端不持有 Dify App Key）。
+
 ## 仓库结构
 
 ```
 EduMind/
-├── knowledge/
-│   ├── README.md                 # 元数据与清洗规范
-│   ├── math/                     # 数学 · 小/中/高
-│   ├── chinese/                  # 语文 · 唐诗/宋词/三字经
-│   └── _templates/               # 文档模板
-├── prompts/                      # 系统提示词（数学 / 语文）
+├── knowledge/                    # 数学 / 语文知识库 Markdown
+├── prompts/                      # 系统提示词
 ├── tests/                        # 测试问题集
-├── scripts/                      # bootstrap / 古诗构建 / checklist
-├── docs/                         # 部署、调优、真实文档导入
+├── gateway/                      # 统一 BFF（FastAPI）
+├── deploy/                       # nginx / compose / 环境模板
+├── scripts/                      # bootstrap / 部署 / checklist
+├── docs/                         # 部署、API、调优
 ├── .env.example
 └── README.md
 ```
